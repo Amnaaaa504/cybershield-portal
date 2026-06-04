@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield — Awareness Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --white: #f5f5f0;
+            --gray: #888888;
+            --light-gray: #e0e0e0;
+            --border: rgba(255,255,255,0.08);
+            --card: #141414;
+            --card2: #1a1a1a;
+            --accent: #ffffff;
+            --danger: #ff4444;
+            --warning: #ffaa00;
+            --success: #00cc66;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--black);
+            color: var(--white);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 12px; height: 12px;
+            background: white;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-follower {
+            width: 36px; height: 36px;
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.15s ease;
+            mix-blend-mode: difference;
+        }
+
+        /* Navbar */
+        nav {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(10,10,10,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--white);
+        }
+
+        .logo span { color: var(--gray); }
+
+        .nav-links { display: flex; gap: 32px; }
+
+        .nav-links a {
+            font-size: 0.85rem;
+            color: var(--gray);
+            text-decoration: none;
+            letter-spacing: 0.5px;
+            transition: color 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover { color: var(--white); }
+
+        /* Hero */
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 80px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.03) 0%, transparent 70%);
+        }
+
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        .hero-content { position: relative; z-index: 1; max-width: 800px; }
+
+        .hero-badge {
+            display: inline-block;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gray);
+            margin-bottom: 32px;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .hero h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -2px;
+            margin-bottom: 24px;
+            color: var(--white);
+        }
+
+        .hero h1 .outline {
+            -webkit-text-stroke: 1px rgba(255,255,255,0.4);
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 500px;
+            margin: 0 auto 40px;
+            line-height: 1.7;
+        }
+
+        .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+        .btn-primary {
+            background: var(--white);
+            color: var(--black);
+            border: none;
+            padding: 14px 32px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary:hover { background: var(--light-gray); transform: translateY(-2px); }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--white);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 14px 32px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-outline:hover { border-color: var(--white); transform: translateY(-2px); }
+
+        /* Stats Bar */
+        .stats-bar {
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 24px 40px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            text-align: center;
+        }
+
+        .stat { padding: 8px; border-right: 1px solid var(--border); }
+        .stat:last-child { border-right: none; }
+
+        .stat-num {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .stat-label { font-size: 0.8rem; color: var(--gray); margin-top: 4px; }
+
+        /* Section */
+        section { padding: 80px 40px; max-width: 1100px; margin: 0 auto; }
+
+        .section-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gray);
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 48px;
+            color: var(--white);
+        }
+
+        /* Tool Cards */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+        }
+
+        .tool-card {
+            background: var(--card);
+            padding: 36px;
+            transition: background 0.2s;
+        }
+
+        .tool-card:hover { background: var(--card2); }
+
+        .tool-icon {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .tool-card h3 {
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--white);
+        }
+
+        .tool-card p {
+            font-size: 0.9rem;
+            color: var(--gray);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        /* ── PASSWORD CHECKER ── */
+        .checker-wrap { max-width: 600px; }
+
+        .input-field {
+            width: 100%;
+            background: var(--card2);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 4px;
+            padding: 14px 18px;
+            font-size: 1rem;
+            color: var(--white);
+            font-family: 'Space Mono', monospace;
+            outline: none;
+            transition: border-color 0.2s;
+            margin-bottom: 16px;
+        }
+
+        .input-field:focus { border-color: rgba(255,255,255,0.4); }
+        .input-field::placeholder { color: var(--gray); font-family: 'DM Sans', sans-serif; }
+
+        .strength-bar-wrap {
+            height: 4px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 2px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 2px;
+            transition: all 0.4s ease;
+        }
+
+        .strength-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            margin-bottom: 16px;
+            min-height: 20px;
+        }
+
+        .tips-list { list-style: none; }
+
+        .tips-list li {
+            font-size: 0.85rem;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gray);
+            transition: color 0.2s;
+        }
+
+        .tips-list li.pass { color: var(--success); }
+        .tips-list li .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+        /* ── PHISHING DETECTOR ── */
+        .result-box {
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px;
+            margin-top: 16px;
+            display: none;
+        }
+
+        .result-box.show { display: block; }
+        .result-box.safe { border-color: var(--success); }
+        .result-box.danger { border-color: var(--danger); }
+        .result-box.warning { border-color: var(--warning); }
+
+        .result-status {
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .result-status.safe { color: var(--success); }
+        .result-status.danger { color: var(--danger); }
+        .result-status.warning { color: var(--warning); }
+
+        .flags-list { list-style: none; }
+        .flags-list li {
+            font-size: 0.85rem;
+            color: var(--gray);
+            padding: 4px 0;
+            display: flex;
+            gap: 8px;
+        }
+
+        .risk-score {
+            font-family: 'Space Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 12px 0;
+        }
+
+        /* ── QUIZ ── */
+        .quiz-wrap { max-width: 600px; }
+
+        .question-num {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--gray);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 24px;
+            line-height: 1.5;
+            color: var(--white);
+        }
+
+        .options-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+
+        .option-btn {
+            background: var(--card2);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: var(--white);
+            padding: 14px 18px;
+            text-align: left;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) { border-color: rgba(255,255,255,0.3); background: #222; }
+        .option-btn.correct { border-color: var(--success); color: var(--success); background: rgba(0,204,102,0.08); }
+        .option-btn.wrong { border-color: var(--danger); color: var(--danger); background: rgba(255,68,68,0.08); }
+
+        .explanation {
+            font-size: 0.85rem;
+            color: var(--gray);
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            margin-bottom: 16px;
+            display: none;
+            line-height: 1.6;
+        }
+
+        .explanation.show { display: block; }
+
+        .quiz-progress {
+            height: 2px;
+            background: rgba(255,255,255,0.08);
+            margin-bottom: 32px;
+            border-radius: 1px;
+            overflow: hidden;
+        }
+
+        .quiz-progress-bar {
+            height: 100%;
+            background: var(--white);
+            transition: width 0.4s ease;
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 40px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            display: none;
+        }
+
+        .score-display.show { display: block; }
+
+        .score-num {
+            font-family: 'Space Mono', monospace;
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        /* ── TIPS ── */
+        .tip-card {
+            border: 1px solid var(--border);
+            padding: 32px;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .tip-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 3px; height: 100%;
+            background: var(--white);
+        }
+
+        .tip-number {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .tip-text {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--white);
+            line-height: 1.5;
+        }
+
+        .tip-sub { font-size: 0.85rem; color: var(--gray); margin-top: 8px; line-height: 1.5; }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 32px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        footer p { font-size: 0.85rem; color: var(--gray); }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-up { animation: fadeUp 0.6s ease forwards; }
+        .delay-1 { animation-delay: 0.1s; opacity: 0; }
+        .delay-2 { animation-delay: 0.2s; opacity: 0; }
+        .delay-3 { animation-delay: 0.3s; opacity: 0; }
+
+        @media (max-width: 768px) {
+            nav { padding: 16px 20px; }
+            .nav-links { display: none; }
+            .hero { padding: 60px 20px; }
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+            section { padding: 60px 20px; }
+            footer { flex-direction: column; gap: 12px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<!-- Navbar -->
+<nav>
+    <div class="logo">Cyber<span>Shield</span></div>
+    <div class="nav-links">
+        <a href="#password">Password</a>
+        <a href="#phishing">Phishing</a>
+        <a href="#quiz">Quiz</a>
+        <a href="#tips">Tips</a>
+    </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+        <div class="hero-badge fade-up">🛡️ Information Security Awareness</div>
+        <h1 class="fade-up delay-1">
+            Stay Safe.<br>
+            <span class="outline">Stay Aware.</span>
+        </h1>
+        <p class="fade-up delay-2">
+            Interactive tools to help you understand cybersecurity threats and protect yourself online.
+        </p>
+        <div class="hero-btns fade-up delay-3">
+            <button class="btn-primary" onclick="document.getElementById('password').scrollIntoView({behavior:'smooth'})">Check Your Password</button>
+            <button class="btn-outline" onclick="document.getElementById('quiz').scrollIntoView({behavior:'smooth'})">Take Security Quiz</button>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+    <div class="stat">
+        <div class="stat-num">3.4B</div>
+        <div class="stat-label">Phishing emails sent daily</div>
+    </div>
+    <div class="stat">
+        <div class="stat-num">81%</div>
+        <div class="stat-label">Breaches use weak passwords</div>
+    </div>
+    <div class="stat">
+        <div class="stat-num">$4.5M</div>
+        <div class="stat-label">Average breach cost</div>
+    </div>
+    <div class="stat">
+        <div class="stat-num">95%</div>
+        <div class="stat-label">Breaches caused by humans</div>
+    </div>
+</div>
+
+<!-- Password Checker -->
+<section id="password">
+    <div class="section-label">// tool_01</div>
+    <div class="section-title">Password Strength Checker</div>
+    <div class="checker-wrap">
+        <input type="password" class="input-field" id="passwordInput" placeholder="Type your password here..." oninput="checkPassword(this.value)">
+        <div class="strength-bar-wrap">
+            <div class="strength-bar" id="strengthBar"></div>
+        </div>
+        <div class="strength-label" id="strengthLabel"></div>
+        <ul class="tips-list" id="tipsList">
+            <li id="tip-length"><span class="dot"></span> At least 8 characters</li>
+            <li id="tip-upper"><span class="dot"></span> Contains uppercase letter</li>
+            <li id="tip-lower"><span class="dot"></span> Contains lowercase letter</li>
+            <li id="tip-number"><span class="dot"></span> Contains a number</li>
+            <li id="tip-special"><span class="dot"></span> Contains special character (!@#$%)</li>
+            <li id="tip-common"><span class="dot"></span> Not a common password</li>
+        </ul>
+    </div>
+</section>
+
+<!-- Phishing Detector -->
+<section id="phishing" style="border-top: 1px solid var(--border);">
+    <div class="section-label">// tool_02</div>
+    <div class="section-title">Phishing URL Detector</div>
+    <div class="checker-wrap">
+        <input type="text" class="input-field" id="urlInput" placeholder="Paste a URL to analyze...">
+        <button class="btn-primary" onclick="analyzeURL()">Analyze URL</button>
+        <div class="result-box" id="urlResult">
+            <div class="risk-score" id="riskScore"></div>
+            <div class="result-status" id="resultStatus"></div>
+            <ul class="flags-list" id="flagsList"></ul>
+        </div>
+    </div>
+</section>
+
+<!-- Quiz -->
+<section id="quiz" style="border-top: 1px solid var(--border);">
+    <div class="section-label">// tool_03</div>
+    <div class="section-title">Security Awareness Quiz</div>
+    <div class="quiz-wrap">
+        <div class="quiz-progress">
+            <div class="quiz-progress-bar" id="quizProgress"></div>
+        </div>
+        <div id="quizContainer">
+            <div class="question-num" id="questionNum">QUESTION 1 OF 10</div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options-grid" id="optionsGrid"></div>
+            <div class="explanation" id="explanation"></div>
+            <button class="btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none;">Next Question →</button>
+        </div>
+        <div class="score-display" id="scoreDisplay">
+            <div class="score-num" id="finalScore"></div>
+            <p style="color:var(--gray); margin: 12px 0 24px;">out of 10</p>
+            <div id="scoreMsg" style="color:var(--white); margin-bottom:24px; font-size:1.1rem;"></div>
+            <button class="btn-outline" onclick="restartQuiz()">Retake Quiz</button>
+        </div>
+    </div>
+</section>
+
+<!-- Tips -->
+<section id="tips" style="border-top: 1px solid var(--border);">
+    <div class="section-label">// tool_04</div>
+    <div class="section-title">Essential Security Tips</div>
+    <div id="tipsContainer"></div>
+    <button class="btn-outline" onclick="shuffleTip()" style="margin-top: 8px;">Shuffle Tip 🔀</button>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="logo">Cyber<span>Shield</span></div>
+    <p>Made by Amna Razzaq — Information Security Project 2026</p>
+</footer>
+
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const follower = document.getElementById('cursorFollower');
+document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX - 6 + 'px';
+    cursor.style.top = e.clientY - 6 + 'px';
+    setTimeout(() => {
+        follower.style.left = e.clientX - 18 + 'px';
+        follower.style.top = e.clientY - 18 + 'px';
+    }, 80);
+});
+
+// ── PASSWORD CHECKER ──
+const commonPasswords = ['password','123456','password123','admin','letmein','qwerty','abc123','monkey','1234567890','password1'];
+
+function checkPassword(val) {
+    const bar = document.getElementById('strengthBar');
+    const label = document.getElementById('strengthLabel');
+    if (!val) { bar.style.width = '0%'; label.textContent = ''; resetTips(); return; }
+
+    const checks = {
+        length: val.length >= 8,
+        upper: /[A-Z]/.test(val),
+        lower: /[a-z]/.test(val),
+        number: /[0-9]/.test(val),
+        special: /[!@#$%^&*(),.?":{}|<>]/.test(val),
+        common: !commonPasswords.includes(val.toLowerCase())
+    };
+
+    const ids = ['tip-length','tip-upper','tip-lower','tip-number','tip-special','tip-common'];
+    const keys = ['length','upper','lower','number','special','common'];
+    keys.forEach((k,i) => {
+        document.getElementById(ids[i]).classList.toggle('pass', checks[k]);
+    });
+
+    const score = Object.values(checks).filter(Boolean).length;
+    const pct = (score / 6) * 100;
+    bar.style.width = pct + '%';
+
+    if (score <= 2) { bar.style.background = '#ff4444'; label.style.color = '#ff4444'; label.textContent = '⚠ Very Weak'; }
+    else if (score <= 3) { bar.style.background = '#ff8800'; label.style.color = '#ff8800'; label.textContent = '▲ Weak'; }
+    else if (score <= 4) { bar.style.background = '#ffaa00'; label.style.color = '#ffaa00'; label.textContent = '◆ Fair'; }
+    else if (score <= 5) { bar.style.background = '#88cc00'; label.style.color = '#88cc00'; label.textContent = '✓ Strong'; }
+    else { bar.style.background = '#00cc66'; label.style.color = '#00cc66'; label.textContent = '✓✓ Very Strong'; }
+}
+
+function resetTips() {
+    ['tip-length','tip-upper','tip-lower','tip-number','tip-special','tip-common'].forEach(id => {
+        document.getElementById(id).classList.remove('pass');
+    });
+}
+
+// ── PHISHING DETECTOR ──
+function analyzeURL() {
+    const url = document.getElementById('urlInput').value.trim();
+    const resultBox = document.getElementById('urlResult');
+    const riskScore = document.getElementById('riskScore');
+    const resultStatus = document.getElementById('resultStatus');
+    const flagsList = document.getElementById('flagsList');
+
+    if (!url) { alert('Please enter a URL!'); return; }
+
+    let risk = 0;
+    let flags = [];
+
+    if (!url.startsWith('https://')) { risk += 20; flags.push('⚠ Not using HTTPS — connection is not encrypted'); }
+    if (/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/.test(url)) { risk += 30; flags.push('⚠ Uses IP address instead of domain name'); }
+    if ((url.match(/-/g) || []).length > 3) { risk += 15; flags.push('⚠ Too many hyphens in URL'); }
+    if (/login|verify|update|secure|account|banking|paypal|amazon|google|facebook/.test(url.toLowerCase()) && !url.includes('.com/')) { risk += 25; flags.push('⚠ Suspicious keywords detected in URL'); }
+    if (url.replace('https://','').replace('http://','').split('/')[0].split('.').length > 4) { risk += 20; flags.push('⚠ Too many subdomains — looks suspicious'); }
+    if (/[0-9][0-9][0-9]/.test(url.replace('https://','').split('/')[0])) { risk += 15; flags.push('⚠ Numbers in domain name'); }
+    if (url.length > 200) { risk += 10; flags.push('⚠ URL is unusually long'); }
+    if (/\.(tk|ml|ga|cf|gq)$/.test(url)) { risk += 25; flags.push('⚠ Suspicious free domain extension'); }
+
+    risk = Math.min(risk, 100);
+
+    resultBox.className = 'result-box show';
+    flagsList.innerHTML = '';
+
+    if (risk === 0) {
+        riskScore.textContent = '0 / 100';
+        riskScore.style.color = '#00cc66';
+        resultStatus.textContent = '✓ Looks Safe';
+        resultStatus.className = 'result-status safe';
+        resultBox.classList.add('safe');
+        flagsList.innerHTML = '<li>✓ No suspicious patterns detected</li>';
+    } else if (risk < 40) {
+        riskScore.textContent = risk + ' / 100';
+        riskScore.style.color = '#ffaa00';
+        resultStatus.textContent = '▲ Proceed with Caution';
+        resultStatus.className = 'result-status warning';
+        resultBox.classList.add('warning');
+        flags.forEach(f => { flagsList.innerHTML += `<li>${f}</li>`; });
+    } else {
+        riskScore.textContent = risk + ' / 100';
+        riskScore.style.color = '#ff4444';
+        resultStatus.textContent = '✗ High Risk — Likely Phishing!';
+        resultStatus.className = 'result-status danger';
+        resultBox.classList.add('danger');
+        flags.forEach(f => { flagsList.innerHTML += `<li>${f}</li>`; });
+    }
+}
+
+// ── QUIZ ──
+const questions = [
+    { q: "What does phishing mean?", opts: ["Hacking into a server","Tricking users into revealing sensitive info","Installing malware","Blocking a website"], ans: 1, exp: "Phishing is a social engineering attack where criminals trick users into revealing passwords, credit card numbers, or other sensitive data by pretending to be a trustworthy entity." },
+    { q: "Which password is the STRONGEST?", opts: ["password123","MyDog2010","Tr0ub4dor&3!","QWERTY"], ans: 2, exp: "Tr0ub4dor&3! is strongest because it combines uppercase, lowercase, numbers, and special characters, making it very difficult to crack." },
+    { q: "What is two-factor authentication (2FA)?", opts: ["Using two passwords","A backup email system","An extra security layer beyond password","Encrypting your files"], ans: 2, exp: "2FA adds a second verification step (like an SMS code or authenticator app) beyond just a password, making accounts much harder to compromise even if the password is stolen." },
+    { q: "You receive an email from 'PayPal' asking you to verify your account urgently. What do you do?", opts: ["Click the link immediately","Ignore and delete it","Go directly to paypal.com and login","Forward it to friends"], ans: 2, exp: "Never click links in suspicious emails. Always navigate directly to the official website by typing the URL yourself. Legitimate companies never ask for credentials via email urgently." },
+    { q: "What is malware?", opts: ["A slow internet connection","Software designed to harm systems","A type of firewall","An antivirus program"], ans: 1, exp: "Malware (malicious software) is any software intentionally designed to cause damage to a computer, server, or network. Types include viruses, ransomware, spyware, and trojans." },
+    { q: "Which of these is the safest public WiFi practice?", opts: ["Login to banking apps","Use a VPN","Share your hotspot","Turn off firewall"], ans: 1, exp: "A VPN (Virtual Private Network) encrypts your internet traffic, protecting your data even on unsecured public WiFi networks where others could potentially intercept your communications." },
+    { q: "What does HTTPS mean in a URL?", opts: ["The website is popular","The connection is encrypted and secure","The website is government owned","High Transfer Protocol System"], ans: 1, exp: "HTTPS (HyperText Transfer Protocol Secure) means the connection between your browser and the website is encrypted using SSL/TLS, protecting data from being intercepted." },
+    { q: "How often should you update your passwords?", opts: ["Never — if its strong","Every 3-6 months","Only when hacked","Once a year"], ans: 1, exp: "Security experts recommend updating passwords every 3-6 months, immediately after any suspected breach, and using a password manager to keep track of strong unique passwords." },
+    { q: "What is ransomware?", opts: ["Software that speeds up your PC","Malware that encrypts your files and demands payment","A type of firewall","An email spam filter"], ans: 1, exp: "Ransomware is malware that encrypts victim's files and demands a ransom payment to restore access. Regular backups and avoiding suspicious downloads are the best defenses." },
+    { q: "Which is NOT a sign of a phishing email?", opts: ["Urgent language like 'Act Now!'","Generic greeting like 'Dear Customer'","Email from your actual bank's verified domain","Suspicious attachment or link"], ans: 2, exp: "An email from a verified official domain is actually a good sign. Phishing emails typically use urgency, generic greetings, fake domains, and suspicious links to trick victims." }
+];
+
+let currentQ = 0, score = 0;
+
+function loadQuestion() {
+    if (currentQ >= questions.length) { showScore(); return; }
+    const q = questions[currentQ];
+    document.getElementById('questionNum').textContent = `QUESTION ${currentQ+1} OF ${questions.length}`;
+    document.getElementById('questionText').textContent = q.q;
+    document.getElementById('quizProgress').style.width = ((currentQ / questions.length) * 100) + '%';
+    document.getElementById('explanation').className = 'explanation';
+    document.getElementById('nextBtn').style.display = 'none';
+
+    const grid = document.getElementById('optionsGrid');
+    grid.innerHTML = '';
+    q.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(i);
+        grid.appendChild(btn);
+    });
+}
+
+function selectAnswer(selected) {
+    const q = questions[currentQ];
+    const btns = document.querySelectorAll('.option-btn');
+    btns.forEach(b => b.disabled = true);
+    btns[q.ans].classList.add('correct');
+    if (selected !== q.ans) { btns[selected].classList.add('wrong'); }
+    else { score++; }
+
+    const exp = document.getElementById('explanation');
+    exp.textContent = '💡 ' + q.exp;
+    exp.className = 'explanation show';
+    document.getElementById('nextBtn').style.display = 'block';
+}
+
+function nextQuestion() {
+    currentQ++;
+    loadQuestion();
+}
+
+function showScore() {
+    document.getElementById('quizContainer').style.display = 'none';
+    const display = document.getElementById('scoreDisplay');
+    display.className = 'score-display show';
+    document.getElementById('finalScore').textContent = score;
+    const msgs = ['Keep learning! 📚', 'Good start! 👍', 'Not bad! 💪', 'Great job! 🔥', 'Security expert! 🛡️'];
+    const msgIdx = Math.floor((score / 10) * (msgs.length - 1));
+    document.getElementById('scoreMsg').textContent = msgs[msgIdx];
+    document.getElementById('quizProgress').style.width = '100%';
+}
+
+function restartQuiz() {
+    currentQ = 0; score = 0;
+    document.getElementById('quizContainer').style.display = 'block';
+    document.getElementById('scoreDisplay').className = 'score-display';
+    loadQuestion();
+}
+
+loadQuestion();
+
+// ── TIPS ──
+const tips = [
+    { num: "01", text: "Never reuse passwords across different websites.", sub: "If one site is breached, all your accounts with the same password become vulnerable." },
+    { num: "02", text: "Enable two-factor authentication on all important accounts.", sub: "Even if your password is stolen, 2FA prevents unauthorized access." },
+    { num: "03", text: "Always verify the sender's email address — not just the display name.", sub: "Phishers often use names like 'PayPal Support' but with fake email addresses." },
+    { num: "04", text: "Keep your software and operating system updated.", sub: "Updates patch security vulnerabilities that hackers actively exploit." },
+    { num: "05", text: "Use a password manager to generate and store strong passwords.", sub: "Password managers create unique complex passwords for every site automatically." },
+    { num: "06", text: "Never connect to public WiFi without a VPN.", sub: "Public networks can be monitored by attackers who intercept your data." },
+    { num: "07", text: "Back up your important data regularly.", sub: "Ransomware attacks are useless if you have recent backups stored separately." },
+    { num: "08", text: "Be skeptical of urgent requests — even from known contacts.", sub: "Attackers compromise accounts and impersonate trusted people to create urgency." },
+];
+
+let currentTipIdx = 0;
+
+function renderTips() {
+    const container = document.getElementById('tipsContainer');
+    container.innerHTML = '';
+    const tip = tips[currentTipIdx];
+    container.innerHTML = `
+        <div class="tip-card">
+            <div class="tip-number">TIP_${tip.num}</div>
+            <div class="tip-text">${tip.text}</div>
+            <div class="tip-sub">${tip.sub}</div>
+        </div>`;
+}
+
+function shuffleTip() {
+    currentTipIdx = (currentTipIdx + 1) % tips.length;
+    renderTips();
+}
+
+renderTips();
+</script>
+</body>
+</html>
